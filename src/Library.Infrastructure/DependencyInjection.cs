@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Library.Infrastructure;
 using Library.Application.Books;
 using Library.Application.Borrowers;
+using Library.Application.Loans;
 public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(
@@ -18,6 +19,9 @@ public static class DependencyInjection
         services.AddScoped<IAuthorRepository, EfAuthorRepository>();
         services.AddScoped<IBookRepository, EfBookRepository>();
         services.AddScoped<IBorrowerRepository, EfBorrowerRepository>();
+        services.AddScoped<ILoanRepository, EfLoanRepository>();
+
+
         return services;
     }
 

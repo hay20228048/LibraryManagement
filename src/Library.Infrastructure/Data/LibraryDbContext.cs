@@ -10,6 +10,9 @@ public sealed class LibraryDbContext(DbContextOptions<LibraryDbContext> options)
     public DbSet<Book> Books => Set<Book>();
     
     public DbSet<Borrower> Borrowers => Set<Borrower>();
+
+
+    public DbSet<Loan> Loans => Set<Loan>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var author = modelBuilder.Entity<Author>();
@@ -42,6 +45,35 @@ public sealed class LibraryDbContext(DbContextOptions<LibraryDbContext> options)
         borrower.HasIndex(b => b.Email).IsUnique();
         borrower.Property(b => b.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
         borrower.Property(b => b.ModifiedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+
+
+
+        var loan = modelBuilder.Entity<Loan>();
+
+        loan.HasOne<Book>()
+            .WithMany()
+            .HasForeignKey(l => l.BookId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        loan.HasOne<Borrower>()
+            .WithMany()
+            .HasForeignKey(l => l.BorrowerId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        loan.HasIndex(l => l.BookId)
+            .HasDatabaseName("IX_Loans_ActiveBook")
+            .IsUnique()
+            .HasFilter("\"ReturnDate\" IS NULL");
+
+        loan.Property(l => l.ReturnDate).IsConcurrencyToken();
+
+        loan.Property(l => l.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+        loan.Property(l => l.ModifiedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+        loan.ToTable("Loans", table => table.HasCheckConstraint(
+            "CK_Loans_ReturnDate",
+            "\"ReturnDate\" IS NULL OR \"ReturnDate\" >= \"LoanDate\""));
 
 
     }

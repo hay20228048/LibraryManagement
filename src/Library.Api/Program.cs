@@ -3,6 +3,7 @@ using Library.Infrastructure;
 using Library.Api.Features;
 using Library.Application.Books;
 using Library.Application.Borrowers;
+using Library.Application.Loans;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("Library")
@@ -26,6 +27,10 @@ builder.Services.AddScoped<CreateBorrower>();
 builder.Services.AddScoped<BorrowerQueries>();
 builder.Services.AddScoped<BorrowerCommands>();
 
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
+builder.Services.AddScoped<BorrowBook>();
+builder.Services.AddScoped<LoanOperations>();
+
 
 var app = builder.Build();
 
@@ -34,5 +39,6 @@ app.MapGet("/", () => "Hello World!");
 app.MapAuthorEndpoints();
 app.MapBookEndpoints();
 app.MapBorrowerEndpoints();
+app.MapLoanEndpoints();
 
 app.Run();
