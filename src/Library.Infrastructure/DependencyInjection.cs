@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Library.Infrastructure;
+using Library.Application.Books;
 
 public static class DependencyInjection
 {
@@ -15,7 +16,15 @@ public static class DependencyInjection
             options.UseNpgsql(connectionString));
 
         services.AddScoped<IAuthorRepository, EfAuthorRepository>();
-
+        services.AddScoped<IBookRepository, EfBookRepository>();
+        
         return services;
     }
+
+
+
+
+
+
+
 }
