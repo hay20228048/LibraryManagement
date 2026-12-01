@@ -1,0 +1,11 @@
+/home/haya-abushaweesh/Desktop/LibraryManagement/src/Library.Infrastructure/bin/Debug/net10.0/Library.Infrastructure.deps.json
+/home/haya-abushaweesh/Desktop/LibraryManagement/src/Library.Infrastructure/bin/Debug/net10.0/Library.Infrastructure.dll
+/home/haya-abushaweesh/Desktop/LibraryManagement/src/Library.Infrastructure/bin/Debug/net10.0/Library.Infrastructure.pdb
+/home/haya-abushaweesh/Desktop/LibraryManagement/src/Library.Infrastructure/obj/Debug/net10.0/Library.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+/home/haya-abushaweesh/Desktop/LibraryManagement/src/Library.Infrastructure/obj/Debug/net10.0/Library.Infrastructure.AssemblyInfoInputs.cache
+/home/haya-abushaweesh/Desktop/LibraryManagement/src/Library.Infrastructure/obj/Debug/net10.0/Library.Infrastructure.AssemblyInfo.cs
+/home/haya-abushaweesh/Desktop/LibraryManagement/src/Library.Infrastructure/obj/Debug/net10.0/Library.Infrastructure.csproj.CoreCompileInputs.cache
+/home/haya-abushaweesh/Desktop/LibraryManagement/src/Library.Infrastructure/obj/Debug/net10.0/Library.Infrastructure.dll
+/home/haya-abushaweesh/Desktop/LibraryManagement/src/Library.Infrastructure/obj/Debug/net10.0/refint/Library.Infrastructure.dll
+/home/haya-abushaweesh/Desktop/LibraryManagement/src/Library.Infrastructure/obj/Debug/net10.0/Library.Infrastructure.pdb
+/home/haya-abushaweesh/Desktop/LibraryManagement/src/Library.Infrastructure/obj/Debug/net10.0/ref/Library.Infrastructure.dll
