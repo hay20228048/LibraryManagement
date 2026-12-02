@@ -64,15 +64,13 @@ public async Task<BorrowerUpdateStatus> SaveUpdateAsync(
         return BorrowerUpdateStatus.DuplicateEmail;
     }
 }
-
-public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
-{
-    var deletedRows = await db.Borrowers
-        .Where(borrower => borrower.Id == id)
-        .ExecuteDeleteAsync(cancellationToken);
-
-    return deletedRows > 0;
-}
+ 
+public Task<bool> DeleteAsync(int id, CancellationToken cancellationToken) =>
+    RestrictedDelete.ExecuteAsync(
+        db.Borrowers.Where(borrower => borrower.Id == id),
+        "FK_Loans_Borrowers_BorrowerId",
+        "This borrower has loan history.",
+        cancellationToken);
 
 private static bool IsDuplicateEmail(DbUpdateException exception) =>
     exception.InnerException is PostgresException

@@ -11,7 +11,7 @@ using System.Threading.RateLimiting;
 using Library.Api.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-
+using Library.Api.Errors;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("Library")
@@ -94,7 +94,13 @@ builder.Services.AddRateLimiter(options =>
 
 builder.Services.AddScoped<UserProfiles>();
 
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ResourceInUseExceptionHandler>();
+
+
+
 var app = builder.Build();
+app.UseExceptionHandler();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

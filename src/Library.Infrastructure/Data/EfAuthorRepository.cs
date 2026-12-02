@@ -41,12 +41,13 @@ public async Task SaveChangesAsync(CancellationToken cancellationToken)
 }
 
 
-public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
-{
-    var deletedRows = await db.Authors
-        .Where(author => author.Id == id)
-        .ExecuteDeleteAsync(cancellationToken);
+ 
+public Task<bool> DeleteAsync(int id, CancellationToken cancellationToken) =>
+    RestrictedDelete.ExecuteAsync(
+        db.Authors.Where(author => author.Id == id),
+        "FK_Books_Authors_AuthorId",
+        "This author still has books.",
+        cancellationToken);
 
-    return deletedRows > 0;
-}
+
 }

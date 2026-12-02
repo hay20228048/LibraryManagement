@@ -65,12 +65,15 @@ public Task<Book?> GetForUpdateAsync(
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
-{
-    var deletedRows = await db.Books
-        .Where(book => book.Id == id)
-        .ExecuteDeleteAsync(cancellationToken);
 
-    return deletedRows > 0;
-}
+// EfBookRepository.cs
+public Task<bool> DeleteAsync(int id, CancellationToken cancellationToken) =>
+    RestrictedDelete.ExecuteAsync(
+        db.Books.Where(book => book.Id == id),
+        "FK_Loans_Books_BookId",
+        "This book has loan history.",
+        cancellationToken);
+
+
+ 
 }
