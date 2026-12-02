@@ -7,7 +7,7 @@ public static class BorrowerEndpoints
 {
     public static void MapBorrowerEndpoints(this IEndpointRouteBuilder app)
     {
-        var borrowers = app.MapGroup("/api/borrowers");
+        var borrowers = app.MapGroup("/api/borrowers").RequireAuthorization();
 
         borrowers.MapPost("/", async (
             SaveBorrowerRequest request,

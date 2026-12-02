@@ -6,7 +6,7 @@ public static class LoanEndpoints
 {
     public static void MapLoanEndpoints(this IEndpointRouteBuilder app)
     {
-        var loans = app.MapGroup("/api/loans");
+        var loans = app.MapGroup("/api/loans").RequireAuthorization();
 
         loans.MapPost("/", async (
             BorrowBookRequest request,

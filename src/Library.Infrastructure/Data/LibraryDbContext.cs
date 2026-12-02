@@ -11,8 +11,10 @@ public sealed class LibraryDbContext(DbContextOptions<LibraryDbContext> options)
     
     public DbSet<Borrower> Borrowers => Set<Borrower>();
 
-
     public DbSet<Loan> Loans => Set<Loan>();
+
+    public DbSet<User> Users => Set<User>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var author = modelBuilder.Entity<Author>();
@@ -76,5 +78,11 @@ public sealed class LibraryDbContext(DbContextOptions<LibraryDbContext> options)
             "\"ReturnDate\" IS NULL OR \"ReturnDate\" >= \"LoanDate\""));
 
 
-    }
+        var user = modelBuilder.Entity<User>();
+
+        user.HasIndex(u => u.Email).IsUnique();
+        user.Property(u => u.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+        user.Property(u => u.ModifiedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            }
 }

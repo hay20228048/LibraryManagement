@@ -6,7 +6,7 @@ public static class AuthorEndpoints
 {
     public static void MapAuthorEndpoints(this IEndpointRouteBuilder app)
     {
-        var authors = app.MapGroup("/api/authors");
+        var authors = app.MapGroup("/api/authors").RequireAuthorization();
 
         authors.MapPost("/", async (
             CreateAuthorRequest request,

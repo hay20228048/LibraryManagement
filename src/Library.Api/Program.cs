@@ -4,6 +4,14 @@ using Library.Api.Features;
 using Library.Application.Books;
 using Library.Application.Borrowers;
 using Library.Application.Loans;
+using Library.Application.Users;
+
+
+using System.Threading.RateLimiting;
+using Library.Api.Security;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("Library")
@@ -31,8 +39,66 @@ builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddScoped<BorrowBook>();
 builder.Services.AddScoped<LoanOperations>();
 
+builder.Services.AddScoped<RegisterUser>();
+
+
+
+var encodedSigningKey = builder.Configuration["Jwt:SigningKey"]
+    ?? throw new InvalidOperationException("Set Jwt:SigningKey in API user secrets.");
+
+var signingKeyBytes = Convert.FromBase64String(encodedSigningKey);
+
+if (signingKeyBytes.Length < 32)
+    throw new InvalidOperationException("Jwt:SigningKey must contain at least 32 bytes.");
+
+var signingKey = new SymmetricSecurityKey(signingKeyBytes);
+
+builder.Services.AddSingleton(signingKey);
+builder.Services.AddSingleton<ITokenIssuer, JwtTokenIssuer>();
+builder.Services.AddScoped<LoginUser>();
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            IssuerSigningKey = signingKey,
+            ValidIssuer = JwtTokenIssuer.Issuer,
+            ValidAudience = JwtTokenIssuer.Audience,
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            ValidateIssuerSigningKey = true,
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
+builder.Services.AddAuthorization();
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("credentials", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 12,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+});
+
+builder.Services.AddScoped<UserProfiles>();
 
 var app = builder.Build();
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapGet("/", () => "Hello World!");
 
@@ -40,5 +106,6 @@ app.MapAuthorEndpoints();
 app.MapBookEndpoints();
 app.MapBorrowerEndpoints();
 app.MapLoanEndpoints();
+app.MapUserEndpoints();
 
 app.Run();

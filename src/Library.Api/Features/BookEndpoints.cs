@@ -6,7 +6,7 @@ public static class BookEndpoints
 {
     public static void MapBookEndpoints(this IEndpointRouteBuilder app)
     {
-        var books = app.MapGroup("/api/books");
+        var books = app.MapGroup("/api/books").RequireAuthorization();
 
         books.MapPost("/", async (
             SaveBookRequest request,
